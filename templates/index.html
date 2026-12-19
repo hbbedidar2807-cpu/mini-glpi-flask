@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini-GLPI Pro | Support IT & Réseaux</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header-bar">
+            <h1>🛠️ Mini-GLPI Pro - Support IT</h1>
+            <a href="/export" class="btn-export">📥 Exporter Excel (CSV)</a>
+        </div>
+
+        <div class="stats">
+            <div class="card total">
+                <h3>Total Tickets</h3>
+                <p>{{ total }}</p>
+            </div>
+            <div class="card open">
+                <h3>Ouverts</h3>
+                <p>{{ ouverts }}</p>
+            </div>
+            <div class="card closed">
+                <h3>Résolus</h3>
+                <p>{{ resolus }}</p>
+            </div>
+        </div>
+
+        <div class="ping-box">
+            <h3>🌐 Diagnostic Réseau Rapide (Ping)</h3>
+            <form method="POST" class="ping-form">
+                <input type="text" name="hote_ping" placeholder="Ex: 8.8.8.8 ou google.com ou 192.168.1.1" required>
+                <button type="submit" class="btn-ping">Tester la connexion</button>
+            </form>
+            {% if ping_result %}
+            <div class="ping-res">{{ ping_result }}</div>
+            {% endif %}
+        </div>
+
+        <form method="POST" class="ticket-form">
+            <h3>➕ Nouveau Ticket d'incident</h3>
+            <input type="text" name="titre" placeholder="Titre de l'incident (ex: Panne Wi-Fi)" required>
+            <textarea name="description" placeholder="Description du problème..." required></textarea>
+            <div class="row-selects">
+                <select name="categorie">
+                    <option value="Réseau">Catégorie : Réseau</option>
+                    <option value="Matériel">Catégorie : Matériel</option>
+                    <option value="Logiciel">Catégorie : Logiciel</option>
+                    <option value="Accès / Compte">Catégorie : Accès / Compte</option>
+                </select>
+                <select name="priorite">
+                    <option value="Basse">Priorité : Basse</option>
+                    <option value="Moyenne" selected>Priorité : Moyenne</option>
+                    <option value="Haute">Priorité : Haute</option>
+                </select>
+            </div>
+            <button type="submit">+ Créer le ticket</button>
+        </form>
+
+        <h2>📋 Liste des Tickets & Suggestions IA</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Incident & Diagnostic IA</th>
+                    <th>Catégorie</th>
+                    <th>Priorité</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>#{{ ticket.id }}</td>
+                    <td>
+                        <strong>{{ ticket.titre }}</strong><br>
+                        <small>{{ ticket.description }}</small>
+                        <div class="ai-tip">{{ ticket.suggestion }}</div>
+                    </td>
+                    <td><span class="cat-badge">{{ ticket.categorie }}</span></td>
+                    <td><span class="badge {{ ticket.priorite|lower }}">{{ ticket.priorite }}</span></td>
+                    <td><span class="statut {{ 'resolu' if ticket.statut == 'Résolu' else 'ouvert' }}">{{ ticket.statut }}</span></td>
+                    <td>
+                        {% if ticket.statut != 'Résolu' %}
+                        <a href="/resoudre/{{ ticket.id }}" class="btn-ok">✔ Résoudre</a><br>
+                        {% endif %}
+                        <a href="/supprimer/{{ ticket.id }}" class="btn-del">✖ Supprimer</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
